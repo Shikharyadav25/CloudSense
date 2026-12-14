@@ -1,4 +1,7 @@
-
-.DS_Store
-
+target/
+__pycache__/
+.env
+.idea/
+.vscode/
+*.iml
 .DS_Store

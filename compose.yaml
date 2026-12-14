@@ -1,0 +1,34 @@
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: cloudsense
+      POSTGRES_DB: cloudsense
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U cloudsense -d cloudsense"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+  checkout:
+    build: ./checkout
+    read_only: true
+  api:
+    build: .
+    depends_on:
+      db:
+        condition: service_healthy
+      checkout:
+        condition: service_started
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://db:5432/cloudsense
+      SPRING_DATASOURCE_USERNAME: cloudsense
+      SPRING_DATASOURCE_PASSWORD: ${DB_PASSWORD}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:?Set ADMIN_PASSWORD}
+      CHECKOUT_URL: ${CHECKOUT_URL:-http://checkout:8080}
+    ports:
+      - "127.0.0.1:8080:8080"
+volumes:
+  pgdata:

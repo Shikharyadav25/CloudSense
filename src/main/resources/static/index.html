@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>CloudSense</title>
+  <link rel="stylesheet" href="/style.css">
+  <script defer src="/app.js"></script>
+</head>
+<body>
+  <header>
+    <strong>CloudSense</strong>
+    <button id="logout" hidden>Sign out</button>
+  </header>
+  <main>
+    <form id="auth" hidden>
+      <h1 id="title">Sign in</h1>
+      <label>Username
+        <input name="username" autocomplete="username" required pattern="[a-zA-Z0-9_\-]{3,40}"
+               title="3–40 letters, numbers, underscores or hyphens">
+      </label>
+      <label>Password
+        <input name="password" autocomplete="current-password" type="password" required minlength="12" maxlength="128">
+      </label>
+      <small>Use at least 12 characters.</small>
+      <button type="submit" id="submit">Sign in</button>
+      <button type="button" id="switch">Create developer account</button>
+    </form>
+    <section id="workspace" hidden>
+      <small id="identity"></small>
+      <h1>Checkout</h1>
+      <form id="quote">
+        <label>Quantity · ₹249 per item
+          <input type="number" name="quantity" required min="1" max="100" value="2">
+        </label>
+        <button type="submit">Get quote</button>
+        <output id="result" aria-live="polite"></output>
+      </form>
+      <section id="admin" hidden>
+        <h2>Platform accounts</h2>
+        <ul id="accounts"></ul>
+      </section>
+    </section>
+    <p id="message" role="alert"></p>
+  </main>
+</body>
+</html>

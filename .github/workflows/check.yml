@@ -1,0 +1,21 @@
+name: Check CloudSense
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Test checkout
+        run: python3 -m unittest discover -s checkout
+      - name: Verify registration, roles and invocation
+        run: |
+          export DB_PASSWORD="$(openssl rand -hex 24)"
+          export ADMIN_PASSWORD="$(openssl rand -hex 24)"
+          docker compose up -d --build
+          curl -fsS --retry 30 --retry-delay 2 --retry-connrefused http://127.0.0.1:8080/api/csrf >/dev/null
+          python3 smoke.py
