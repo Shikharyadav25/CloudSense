@@ -17,5 +17,7 @@ jobs:
           export DB_PASSWORD="$(openssl rand -hex 24)"
           export ADMIN_PASSWORD="$(openssl rand -hex 24)"
           docker compose up -d --build
-          curl -fsS --retry 30 --retry-delay 2 --retry-connrefused http://127.0.0.1:8080/api/csrf >/dev/null
+          trap 'docker compose logs --tail 100 api' ERR
+          curl -fsS --retry 30 --retry-delay 2 --retry-all-errors --max-time 5 \
+            http://127.0.0.1:8080/api/csrf >/dev/null
           python3 smoke.py
