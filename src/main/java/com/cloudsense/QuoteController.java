@@ -1,13 +1,14 @@
 package com.cloudsense;
 
 import java.time.Duration;
-import java.util.Map;
+import java.nio.charset.StandardCharsets;
 
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.http.client.SimpleClientHttpRequestFactory;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -33,7 +34,10 @@ class QuoteController {
     @PostMapping("/api/quote")
     Quote quote(@Valid @RequestBody Order order) {
         try {
-            return checkout.post().uri("/quote").body(Map.of("quantity", order.quantity()))
+            // The WSGI server needs a known Content-Length rather than chunked input.
+            byte[] payload = ("{\"quantity\":" + order.quantity() + "}").getBytes(StandardCharsets.UTF_8);
+            return checkout.post().uri("/quote")
+                    .contentType(MediaType.APPLICATION_JSON).contentLength(payload.length).body(payload)
                     .retrieve().body(Quote.class);
         } catch (RestClientException e) {
             throw new ResponseStatusException(HttpStatus.BAD_GATEWAY, "Checkout unavailable", e);
