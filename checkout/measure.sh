@@ -4,18 +4,29 @@ set -euo pipefail
 kube() { kubectl --context kind-cloudsense-lab "$@"; }
 url=$(kube get ksvc checkout -n default -o jsonpath='{.status.url}')
 host=${url#http://}
-port=${PORT:-18080}
+gateway=kourier
+if [[ "$host" == *.svc.cluster.local ]]; then
+    gateway=kourier-internal
+fi
+port=${PORT:-}
 temp=$(mktemp -d)
-kube port-forward -n kourier-system svc/kourier "$port:80" >"$temp/log" 2>&1 &
+kubectl --context kind-cloudsense-lab port-forward --address 127.0.0.1 \
+    -n kourier-system "svc/$gateway" "$port:80" >"$temp/log" 2>&1 &
 forward=$!
-trap 'kill "$forward" 2>/dev/null || true; rm -rf "$temp"' EXIT
+cleanup() {
+    kill "$forward" 2>/dev/null || true
+    wait "$forward" 2>/dev/null || true
+    rm -rf "$temp"
+}
+trap cleanup EXIT
 
 for attempt in {1..30}; do
     if grep -q 'Forwarding from' "$temp/log"; then break; fi
     if ! kill -0 "$forward" 2>/dev/null; then cat "$temp/log" >&2; exit 1; fi
     sleep 1
 done
-grep -q 'Forwarding from' "$temp/log" || exit 1
+port=$(sed -n 's/^Forwarding from 127\.0\.0\.1:\([0-9]*\) .*/\1/p' "$temp/log")
+[[ -n "$port" ]] || { cat "$temp/log" >&2; exit 1; }
 deadline=$((SECONDS + 240))
 while true; do
     pods=$(kube get pods -n default -l serving.knative.dev/service=checkout -o name)
