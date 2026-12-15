@@ -56,7 +56,7 @@ class AccountController {
     }
 
     @GetMapping("/admin/accounts")
-    List<Accounts.Profile> accounts() {
+    List<Accounts.Account> accounts() {
         return accounts.list();
     }
 }

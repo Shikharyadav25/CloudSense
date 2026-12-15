@@ -27,6 +27,7 @@ class SecurityConfig {
                         .requestMatchers(HttpMethod.GET, "/", "/index.html", "/style.css", "/app.js",
                                 "/api/csrf").permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/register").permitAll()
+                        .requestMatchers("/api/projects").hasRole("DEVELOPER")
                         .requestMatchers("/api/admin/**").hasRole("ADMIN")
                         .requestMatchers("/api/me", "/api/quote").hasAnyRole("DEVELOPER", "ADMIN")
                         .anyRequest().denyAll())

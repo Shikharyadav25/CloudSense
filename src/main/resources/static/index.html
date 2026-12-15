@@ -8,40 +8,151 @@
   <script defer src="/app.js"></script>
 </head>
 <body>
+  <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="users" viewBox="0 0 24 24"><circle cx="9" cy="8" r="4"/><path d="M2 21v-2q0-5 7-5t7 5v2M16 4a4 4 0 0 1 0 8m2 3q4 1 4 6"/></symbol>
+    <symbol id="box" viewBox="0 0 24 24"><path d="m12 2 10 5v10l-10 5-10-5V7zM2 7l10 5 10-5M12 12v10M7 4.5l10 5"/></symbol>
+    <symbol id="chart" viewBox="0 0 24 24"><path d="M4 20V11m8 9V4m8 16v-6" stroke-width="2.5"/></symbol>
+    <symbol id="card" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="3"/><path d="M2 10h20M6 15h3"/></symbol>
+    <symbol id="code" viewBox="0 0 24 24"><path d="m6 7-5 5 5 5m12-10 5 5-5 5M15 3 9 21"/></symbol>
+    <symbol id="arrow" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol>
+    <symbol id="plus" viewBox="0 0 24 24"><path d="M4 12h16M12 4v16"/></symbol>
+    <symbol id="search" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></symbol>
+    <symbol id="exit" viewBox="0 0 24 24"><path d="M10 3H3v18h7m6-14 5 5-5 5M9 12h12"/></symbol>
+    <symbol id="git" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M12 .7A11.6 11.6 0 0 0 8.33 23.3c.58.1.8-.25.8-.56v-2.16c-3.25.7-3.93-1.38-3.93-1.38-.53-1.35-1.29-1.71-1.29-1.71-1.05-.72.08-.71.08-.71 1.16.08 1.78 1.2 1.78 1.2 1.04 1.78 2.72 1.26 3.39.96.1-.75.4-1.26.74-1.55-2.59-.29-5.3-1.29-5.3-5.75 0-1.27.45-2.31 1.2-3.12-.12-.29-.52-1.48.12-3.08 0 0 .98-.31 3.2 1.19a11 11 0 0 1 5.8 0c2.23-1.5 3.2-1.19 3.2-1.19.64 1.6.24 2.79.12 3.08a4.5 4.5 0 0 1 1.2 3.12c0 4.47-2.72 5.45-5.31 5.74.42.36.79 1.07.79 2.16v3.2c0 .31.21.67.8.56A11.6 11.6 0 0 0 12 .7Z"/></symbol>
+    <symbol id="refresh" viewBox="0 0 24 24"><path d="M21 4v6h-6M3 20v-6h6M4 9a8.5 8.5 0 0 1 16-1l1 2M3 14l1 2a8.5 8.5 0 0 0 16-1"/></symbol>
+  </svg>
   <header>
-    <strong>CloudSense</strong>
-    <button id="logout" hidden>Sign out</button>
+    <div class="wrap bar">
+      <a class="brand" href="#">
+        <svg width="34" height="34" viewBox="0 0 36 36" aria-hidden="true">
+          <path fill="#4935cb" d="M1 25 18 16l17 9-17 9z"/>
+          <path fill="#8678fd" d="m1 18 17-9 17 9-17 9z"/>
+          <path fill="#5743ed" d="M1 11 18 2l17 9-17 9z"/>
+        </svg>CloudSense
+      </a>
+      <span id="context" hidden></span>
+      <div id="session" hidden>
+        <span class="avatar" id="initial"></span><span id="identity"></span>
+        <button id="logout" class="plain" aria-label="Sign out" title="Sign out"><svg class="icon"><use href="#exit"/></svg><span>Sign out</span></button>
+      </div>
+    </div>
+    <nav class="wrap" id="nav" aria-label="Workspace" hidden></nav>
   </header>
-  <main>
-    <form id="auth" hidden>
+  <main class="wrap">
+    <p id="message" role="alert"></p>
+    <form id="auth" class="panel form" hidden>
       <h1 id="title">Sign in</h1>
       <label>Username
-        <input name="username" autocomplete="username" required pattern="[a-zA-Z0-9_\-]{3,40}"
-               title="3–40 letters, numbers, underscores or hyphens">
+        <input name="username" autocomplete="username" required pattern="[a-zA-Z0-9_\-]{3,40}" title="3–40 letters, numbers, underscores or hyphens">
       </label>
       <label>Password
         <input name="password" autocomplete="current-password" type="password" required minlength="12" maxlength="128">
       </label>
       <small>Use at least 12 characters.</small>
-      <button type="submit" id="submit">Sign in</button>
-      <button type="button" id="switch">Create developer account</button>
+      <button type="submit" class="primary" id="submit">Sign in</button>
+      <button type="button" class="plain" id="switch">Create developer account</button>
     </form>
-    <section id="workspace" hidden>
-      <small id="identity"></small>
-      <h1>Checkout</h1>
-      <form id="quote">
+    <div id="workspace" hidden>
+      <a href="#users" id="back" hidden>← All users</a>
+      <div class="heading">
+        <h1 id="heading"></h1>
+        <div id="actions">
+          <button id="connect"><svg class="icon"><use href="#git"/></svg>Connect GitHub</button>
+          <button class="primary" id="deploy"><svg class="icon"><use href="#plus"/></svg>New deployment</button>
+        </div>
+        <button id="reload"><svg class="icon"><use href="#refresh"/></svg>Refresh</button>
+      </div>
+      <section id="directory" hidden>
+        <div id="stats" class="stats"></div>
+        <div class="panel">
+          <div class="toolbar">
+            <label class="search"><svg class="icon"><use href="#search"/></svg><input id="query" type="search" placeholder="Search users…" aria-label="Search users"></label>
+            <select id="role" aria-label="Filter by role">
+              <option value="">All roles</option><option value="DEVELOPER">Developer</option><option value="ADMIN">Admin</option>
+            </select>
+          </div>
+          <table>
+            <thead><tr><th>User</th><th>Role</th><th>Projects</th><th>Current bill</th><th>Joined</th><th></th></tr></thead>
+            <tbody id="accounts"></tbody>
+          </table>
+          <p id="count" aria-live="polite"></p>
+        </div>
+      </section>
+      <div id="overview" class="columns" hidden>
+        <section class="panel">
+          <h2>Projects <span id="total"></span></h2>
+          <div id="projects"></div>
+          <div class="empty" id="empty">
+            <svg viewBox="0 0 240 116" width="240" aria-hidden="true">
+              <defs>
+                <linearGradient id="top" x2="1" y2="1"><stop stop-color="#f7f6ff"/><stop offset="1" stop-color="#aba2ff"/></linearGradient>
+                <linearGradient id="side"><stop stop-color="#9686ff"/><stop offset="1" stop-color="#4c38d6"/></linearGradient>
+                <path id="tile" d="M78 40q-6-3 0-6l36-18q6-3 12 0l36 18q6 3 0 6l-36 18q-6 3-12 0z"/>
+              </defs>
+              <path stroke="#d5d1fa" fill="none" stroke-dasharray="4 4" d="m0 50 120 60 120-60M0 88l120-60 120 60M20 25l200 100M20 125l200-100"/>
+              <g fill="url(#side)"><use href="#tile" y="38" opacity=".18"/><use href="#tile" y="26"/><use href="#tile" y="14"/></g>
+              <use href="#tile" fill="url(#top)" stroke="#8676ff"/>
+              <path stroke="#5645d9" stroke-width="3" stroke-linecap="round" d="M109 37h22m-11-6v12"/>
+              <g fill="#8975fa"><circle cx="48" cy="79" r="3"/><circle cx="199" cy="36" r="3"/><path d="m66 12 2 6 6 2-6 2-2 6-2-6-6-2 6-2z"/></g>
+            </svg>
+            <h3 id="emptyTitle"></h3><p id="emptyHint"></p>
+            <button id="start">Create project draft</button>
+          </div>
+        </section>
+        <aside>
+          <section class="panel summary">
+            <h2><svg class="icon"><use href="#card"/></svg>Current bill</h2>
+            <strong>₹0.00</strong>
+            <p>Billing is inactive. No charges accrue.</p>
+            <a id="billLink">View billing →</a>
+          </section>
+          <section class="panel summary">
+            <h2><svg class="icon"><use href="#chart"/></svg>Usage</h2>
+            <dl><dt>Requests</dt><dd>—</dd><dt>Cold starts</dt><dd>—</dd></dl>
+            <a id="analyticsLink">View analytics →</a>
+          </section>
+        </aside>
+      </div>
+      <section id="metrics" hidden>
+        <div class="stats" id="metricsStats"></div>
+        <div class="panel summary">
+          <h2>Runtime metrics</h2>
+          <p>Request counts, response times and cold starts will appear once deployments report traffic. Drafts don’t generate traffic.</p>
+        </div>
+      </section>
+      <section id="billing" class="panel summary" hidden>
+        <h2>Current bill</h2><strong>₹0.00</strong>
+        <p>Billing is inactive. No charges accrue for drafts or sandbox requests.</p>
+        <h3>Invoices</h3><p>No invoices have been issued.</p>
+      </section>
+      <form id="quote" class="panel form" hidden>
+        <h2>Checkout function</h2>
+        <p>Test the shared Python example without creating a deployment.</p>
         <label>Quantity · ₹249 per item
           <input type="number" name="quantity" required min="1" max="100" value="2">
         </label>
-        <button type="submit">Get quote</button>
+        <button class="primary" type="submit">Get quote</button>
         <output id="result" aria-live="polite"></output>
       </form>
-      <section id="admin" hidden>
-        <h2>Platform accounts</h2>
-        <ul id="accounts"></ul>
-      </section>
-    </section>
-    <p id="message" role="alert"></p>
+    </div>
   </main>
+  <dialog id="github" aria-labelledby="githubTitle">
+    <h2 id="githubTitle">Connect GitHub</h2>
+    <p>GitHub authorization isn’t available yet. You can enter a repository manually to save a draft without granting access.</p>
+    <div class="buttons"><button data-close>Cancel</button><button class="primary" id="manual">Enter repository</button></div>
+  </dialog>
+  <dialog id="newProject" aria-labelledby="draftTitle">
+    <form id="draft">
+      <h2 id="draftTitle">New deployment</h2>
+      <p>Save a project draft. Builds and live deployments aren’t available yet.</p>
+      <label>GitHub repository
+        <input name="repository" placeholder="owner/repository" required maxlength="140" pattern="[a-zA-Z0-9\-]{1,39}/[a-zA-Z0-9._\-]{1,100}" title="Enter owner/repository">
+      </label>
+      <label>Branch<input name="branch" value="main" required maxlength="128" pattern="[a-zA-Z0-9][a-zA-Z0-9._\/\-]*" title="Start with a letter or number. Use letters, numbers, dots, underscores, slashes or hyphens."></label>
+      <label>Project name<input name="name" placeholder="my-project" required maxlength="63" pattern="[a-z0-9][a-z0-9\-]*" title="Start with a lowercase letter or number. Use lowercase letters, numbers and hyphens."></label>
+      <p id="draftError" role="alert"></p>
+      <div class="buttons"><button type="button" data-close>Cancel</button><button class="primary" type="submit">Save draft</button></div>
+    </form>
+  </dialog>
 </body>
 </html>

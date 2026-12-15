@@ -1,5 +1,6 @@
 package com.cloudsense;
 
+import java.time.OffsetDateTime;
 import java.util.List;
 import java.util.Locale;
 
@@ -19,6 +20,7 @@ import org.springframework.web.server.ResponseStatusException;
 @Service
 class Accounts implements UserDetailsService, ApplicationRunner {
     record Profile(String username, String role) {}
+    record Account(String username, String role, OffsetDateTime joined) {}
 
     private final JdbcClient db;
     private final PasswordEncoder encoder;
@@ -64,8 +66,8 @@ class Accounts implements UserDetailsService, ApplicationRunner {
                 .optional().orElseThrow(() -> new UsernameNotFoundException("Unknown account"));
     }
 
-    List<Profile> list() {
-        return db.sql("SELECT username, role FROM cloudsense.accounts ORDER BY username")
-                .query(Profile.class).list();
+    List<Account> list() {
+        return db.sql("SELECT username, role, created_at AS joined FROM cloudsense.accounts ORDER BY username")
+                .query(Account.class).list();
     }
 }

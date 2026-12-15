@@ -46,13 +46,32 @@ if __name__ == "__main__":
     call("login", 204, user)
     assert call("me", 200)["role"] == "DEVELOPER"
     call("admin/accounts", 403)
+    call("admin/projects", 403)
+    project = {"name": "cart", "repository": "example/cart", "branch": "main"}
+    call("projects", 400, dict(project, repository="https://invalid"))
+    call("projects", 403, project, csrf=False)
+    call("projects", 201, dict(project, owner="admin"))
+    call("projects", 409, project)
+    mine = call("projects", 200)
+    assert len(mine) == 1 and mine[0]["owner"] == user["username"]
+    assert all(mine[0][field] == value for field, value in project.items())
     call("quote", 400, {"quantity": 0})
     assert call("quote", 200, {"quantity": 2})["totalPaise"] == 49800
     call("logout", 204, {})
     call("me", 401)
+    other = dict(user, username="other_" + secrets.token_hex(5))
+    call("register", 201, other)
+    call("login", 204, other)
+    assert call("projects", 200) == []
+    call("projects", 201, project)
+    call("logout", 204, {})
     call("login", 204, {"username": "admin", "password": os.environ["ADMIN_PASSWORD"]})
     accounts = call("admin/accounts", 200)
-    assert all(set(account) == {"username", "role"} for account in accounts)
-    assert {"username": user["username"], "role": "DEVELOPER"} in accounts
+    assert all(set(account) == {"username", "role", "joined"} for account in accounts)
+    assert any(a["username"] == user["username"] and a["role"] == "DEVELOPER" for a in accounts)
+    call("projects", 403, project)
+    projects = call("admin/projects", 200)
+    assert mine[0] in projects
+    assert any(p["owner"] == other["username"] for p in projects)
     call("logout", 204, {})
-    print("Authentication, authorization and checkout passed.")
+    print("Authentication, authorization, project isolation and checkout passed.")

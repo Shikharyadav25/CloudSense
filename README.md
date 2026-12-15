@@ -2,7 +2,7 @@
 
 CloudSense is a research project exploring how to reduce the delay users experience when a serverless function starts from zero running replicas.
 
-The web app lets developers request a checkout quote and admins view accounts. A separate Knative lab measures cold and warm requests to the same Python code. Forecasting and reinforcement learning are planned.
+Developers save project drafts. Admins inspect users and their projects. A separate Knative lab measures cold and warm requests to a sample checkout function.
 
 ## Run locally
 
@@ -18,7 +18,7 @@ fi
 docker compose up -d --build
 ```
 
-Open [localhost:8080](http://localhost:8080) once the API starts. Create a developer account, sign in and click **Get quote**. Two items at ₹249 each should total **₹498**.
+Open [localhost:8080](http://localhost:8080) once the API starts. Create a developer account or sign in.
 
 For admin access, sign in as `admin` using `ADMIN_PASSWORD` from the ignored `.env` file. If you already have a database, reuse your original passwords. Changing the file does not reset existing credentials.
 
@@ -28,12 +28,20 @@ For admin access, sign in as `admin` using `ADMIN_PASSWORD` from the ignored `.e
 | Stop and keep accounts | `docker compose down` |
 | Restart after code changes | `docker compose up -d --build` |
 
+## Workspaces
+
+- **Developer** — Open **New deployment** and save a draft with a GitHub repository (`owner/repo`), branch and project name. Expand a project to inspect its details.
+- **Admin** — Search or filter **Users**, then select an account to inspect its projects, analytics and billing. **Projects** lists drafts across all accounts.
+- **Sandbox** — Test the shared checkout function. Two items at ₹249 each should total ₹498.
+
+Drafts persist in PostgreSQL. GitHub authorization, builds, live deployments, traffic metrics and billing are pending. Analytics currently counts drafts and distinct repositories.
+
 ## How it works
 
 ```mermaid
 flowchart TD
     Browser["Browser"] -->|UI and API requests| API["Spring Boot"]
-    API -->|Accounts and roles| DB[(PostgreSQL)]
+    API -->|Accounts and drafts| DB[(PostgreSQL)]
     API -->|POST /quote| Local["Python checkout in Compose"]
     Test["Measurement script"] --> Gateway["Kourier"]
     Gateway --> Lab["Python checkout on Knative"]
@@ -44,7 +52,7 @@ By default, the web app calls the Compose container. Only the lab scales checkou
 | Component | Source |
 | --- | --- |
 | Web interface | [HTML, CSS and JavaScript](src/main/resources/static/) |
-| Authentication, accounts and quote API | [Spring Boot](src/main/java/com/cloudsense/) |
+| Accounts, projects and checkout API | [Spring Boot](src/main/java/com/cloudsense/) |
 | Database schema | [Flyway migrations](src/main/resources/db/migration/) |
 | Checkout calculation | [Python handler](checkout/app.py) |
 | Runtime configuration | [Compose](compose.yaml) · [Knative service](checkout/service.yaml) |
@@ -62,7 +70,7 @@ The script waits for checkout to scale to zero, sends a request, then checks tha
 
 ## Tests
 
-Run the checkout tests with Python 3. The smoke test also requires the running Compose app and creates a developer account.
+Run the checkout tests with Python 3. The smoke test also requires the running Compose app and creates two developer accounts and project drafts. Run it against a disposable database with the same `ADMIN_PASSWORD` exported in your shell.
 
 ```sh
 python3 -m unittest discover -s checkout
